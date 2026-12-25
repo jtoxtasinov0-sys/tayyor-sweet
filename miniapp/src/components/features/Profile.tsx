@@ -42,7 +42,7 @@ export function Profile() {
         <span className="tag">{shop?.short_name || 'TS'} {t.member}</span>
         <h2>{name}</h2>
         {user?.username && <span style={{ opacity: 0.75, position: 'relative' }}>@{user.username}</span>}
-        <img src={user?.photo_url || '/images/logo.png'} alt="" />
+        <img src={user?.photo_url || '/images/logo-sm.webp'} alt="" />
         <div className="meta">
           <span><b>{stats.count}</b>{t.orders_count}</span>
           <span><b>{won(stats.sum)}</b>{t.spent}</span>

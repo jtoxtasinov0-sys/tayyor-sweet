@@ -101,7 +101,7 @@ export function StoryViewer() {
         ))}
       </div>
       <div className="story-top">
-        <img src="/images/logo.png" alt="" />
+        <img src="/images/logo-sm.webp" alt="" />
         <b>Tayyor & Sweet</b>
         <button className="story-close" onClick={close} aria-label="close">×</button>
       </div>

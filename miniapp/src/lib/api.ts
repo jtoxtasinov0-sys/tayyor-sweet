@@ -14,8 +14,14 @@ export const setFolderFiles = (files?: Record<string, string> | null) => {
 export const backendImageUrl = (id: number) => `${API_URL}/api/images/${id}`;
 
 export const imageUrl = (id?: number | null) => {
-  if (!id) return '/images/logo.png';
+  if (!id) return '/images/logo-sm.webp';
   return folderFiles[id] ? `/rasmlar/${folderFiles[id]}` : backendImageUrl(id);
+};
+
+// Kartochkalar uchun kichik nusxa (public/rasmlar/sm, 480px webp) — 4-5 marta yengil. Fayl bo'lmasa asl rasm ochiladi
+export const thumbUrl = (id?: number | null) => {
+  const f = id ? folderFiles[id] : null;
+  return f ? `/rasmlar/sm/${f.replace(/\.\w+$/, '')}.webp` : imageUrl(id);
 };
 
 export class ApiError extends Error {

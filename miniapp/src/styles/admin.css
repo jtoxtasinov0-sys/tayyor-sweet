@@ -8,6 +8,7 @@
 .adm-nav { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; color: rgba(255, 255, 255, 0.75); font-weight: 600; text-align: left; transition: all 0.2s; position: relative; }
 .adm-nav:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
 .adm-nav.on { background: var(--grad); color: #fff; box-shadow: var(--shadow-pink); }
+.adm-nav .sh { display: none; }
 .adm-nav .cnt { margin-left: auto; background: #fff; color: var(--accent); border-radius: 99px; font-size: 11px; padding: 1px 7px; font-weight: 800; }
 /* overflow-x: clip — biror jadval/matn sig'masa ham butun sahifa yonga surilmaydi (sticky menyuga ta'sir qilmaydi) */
 .adm-main { padding: 24px 28px 80px; min-width: 0; overflow-x: clip; }
@@ -44,12 +45,12 @@
 
 /* Drawer (o'ng tomondan) */
 .drawer-bg { position: fixed; inset: 0; background: rgba(74, 36, 68, 0.4); z-index: 70; animation: fadeIn 0.2s; }
-.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 100%); background: var(--bg); z-index: 71; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; animation: drawerIn 0.35s var(--ease); box-shadow: -10px 0 40px rgba(74, 36, 68, 0.2); }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 100%); background: var(--bg); z-index: 71; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; animation: drawerIn 0.35s var(--ease); box-shadow: -10px 0 40px rgba(74, 36, 68, 0.2); }
 @keyframes drawerIn { from { transform: translateX(100%); } to { transform: none; } }
-.drawer-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 16px 20px; background: rgba(255, 240, 247, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.drawer-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 16px 20px; background: rgba(255, 240, 247, 0.98); border-bottom: 1px solid var(--line); }
 .drawer-head h2 { font-size: 18px; margin-right: auto; }
 .drawer-body { padding: 18px 20px 120px; }
-.drawer-foot { position: sticky; bottom: 0; padding: 14px 20px; background: rgba(255, 240, 247, 0.96); border-top: 1px solid var(--line); display: flex; gap: 10px; }
+.drawer-foot { position: sticky; bottom: 0; padding: 14px 20px; background: rgba(255, 240, 247, 0.96); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px; }
 
 .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 .fgrid .full { grid-column: 1 / -1; }
@@ -150,10 +151,14 @@
 @media (max-width: 860px) {
   /* menyu — o'z balandligida; sahifa qisqa bo'lsa bo'sh joy pastga (aks holda menyu cho'zilib ketadi) */
   .adm { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .adm-side { position: sticky; top: 0; z-index: 40; height: auto; flex-direction: row; overflow-x: auto; padding: 10px; gap: 6px; scrollbar-width: none; }
-  .adm-side::-webkit-scrollbar { display: none; }
+  /* 10 ta tugma 5×2 bo'lib joylashadi — menyu yonga surilmaydi */
+  .adm-side { z-index: 40; height: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px; gap: 4px; }
   .adm-brand { display: none; }
-  .adm-nav { white-space: nowrap; padding: 8px 12px; font-size: 13px; flex: none; }
+  .adm-nav { flex-direction: column; justify-content: center; gap: 2px; min-width: 0; padding: 6px 2px; font-size: 10.5px; line-height: 1.2; text-align: center; }
+  .adm-nav .ic { font-size: 18px; line-height: 1.1; }
+  .adm-nav .lg { display: none; }
+  .adm-nav .sh { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .adm-nav .cnt { position: absolute; top: 2px; right: 4px; margin: 0; padding: 0 5px; }
   .adm-nav.logout { margin-top: 0 !important; }
   .adm-main { padding: 16px 14px 80px; }
   .fgrid { grid-template-columns: 1fr; }
@@ -169,4 +174,38 @@
   .stat .ic { font-size: 18px; top: 10px; right: 10px; }
   .stock-alert { flex-wrap: wrap; }
   .toolbar .input { min-width: 0; flex: 1 1 100%; }
+  /* 16px dan kichik maydonda iPhone sahifani kattalashtirib, yonga surib yuboradi */
+  .toolbar .input, .toolbar .select, .list-row .input { font-size: 16px; }
+}
+
+/* Telefonda jadvallar kartochka bo'lib chiqadi: har qator ekranga to'liq sig'adi */
+@media (max-width: 700px) {
+  .cards, .cards tbody { display: block; }
+  .cards thead { display: none; }
+  .cards tr { display: grid; gap: 6px 10px; align-items: center; padding: 12px 8px; border-bottom: 1px solid var(--line); }
+  .cards tbody tr:last-child { border-bottom: 0; }
+  .cards td { display: block; min-width: 0; max-width: none !important; width: auto !important; padding: 0; border: 0; overflow-wrap: anywhere; }
+  .cards td.hide-sm { display: none; }
+  .cards td[colspan] { grid-column: 1 / -1; }
+  .cards td[data-l]::before { content: attr(data-l) ': '; color: var(--muted); font-size: 12px; }
+  .cards .r { text-align: right; }
+  .cards .wide { grid-column: 1 / -1; }
+
+  .t-2 tr { grid-template-columns: minmax(0, 1fr) auto; }
+  .t-orders .o-sum { grid-area: 1 / 2; font-size: 16px; }
+  .t-orders .o-method { text-align: right; }
+  .t-moves .m-name { grid-area: 1 / 1; }
+  .t-moves .m-delta { grid-area: 1 / 2; }
+  .t-moves .m-why { grid-area: 2 / 1; }
+  .t-moves .m-bal { grid-area: 2 / 2; }
+  .t-moves .m-date { grid-area: 3 / 1; }
+  .t-cats tr { grid-template-columns: 56px minmax(0, 1fr) auto auto; }
+  .t-cats td:nth-child(2) { grid-column: 2 / -1; }
+  .t-cats td:nth-child(3) { grid-area: 2 / 2 / auto / -1; }
+  .t-cats td:nth-child(4):not([colspan]) { grid-area: 2 / 1; }
+  .t-cats td:nth-child(5) { grid-column: 2; }
+  .t-cats .input { padding: 0 10px; }
+  .stock-tbl tr { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .stock-tbl .thumb { flex: none; }
+  .stock-actions .btn { padding: 0 10px; }
 }

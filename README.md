@@ -63,6 +63,7 @@ Mini ilova do'kon ma'lumotlarini Vercel'da keshlaydi (ISR, har 60 soniyada fonda
 **Rasmlar backendga bog'liq emas.** `rasmlar/` dagi mahsulot rasmlarining nusxasi `miniapp/public/rasmlar/` da turadi —
 brauzer ularni Vercel CDN'dan oladi, backend uxlab qolsa ham ko'rinadi. `rasmlar/` ga yangi rasm qo'shsangiz, nusxasini
 `miniapp/public/rasmlar/` ga ham qo'ying (qo'yilmasa rasm backenddan olinadi). Admin yuklagan rasmlar backenddan keladi.
+Kartochkalarda 480px webp nusxa ishlatiladi (`miniapp/public/rasmlar/sm/NN_nomi.webp`); u bo'lmasa asl rasm ochiladi.
 
 **Backend ishlamasa.** Build paytida backend javob bermasa, sahifa `miniapp/src/lib/fallback-bootstrap.json` dagi
 zaxira ma'lumot bilan yig'iladi: katalog, narxlar va rasmlar ko'rinadi (buyurtma va admin panel uchun backend kerak).

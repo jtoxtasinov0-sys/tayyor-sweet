@@ -12,6 +12,11 @@ const nextConfig = {
   // Service worker yangilanishi telefonlarga darhol yetib borishi uchun keshlanmaydi
   async headers() {
     return [
+      // Rasmlar telefonda 1 kun saqlanadi: har ochilishda serverdan qayta so'ralmaydi
+      ...['/rasmlar/:path*', '/images/:path*', '/icons/:path*'].map((source) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      })),
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
       // Asosiy domendagi admin sahifa alohida admin domeni ishlayotganini shu fayl orqali tekshiradi (AdminInstall)
       { source: '/admin.webmanifest', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },

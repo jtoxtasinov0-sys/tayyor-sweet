@@ -14,7 +14,7 @@ interface Dash {
 }
 
 export function Dashboard({ go }: { go: (section: string, orderId?: number) => void }) {
-  const { data, loading } = useLoad<Dash>('/dashboard');
+  const { data, loading } = useLoad<Dash>('/dashboard', { cache: true });
   if (loading && !data) return <Spinner />;
   if (!data) return null;
   const s = data.stats;
@@ -95,14 +95,14 @@ export function Dashboard({ go }: { go: (section: string, orderId?: number) => v
           <button className="btn btn-soft btn-sm" onClick={() => go('orders')}>Barchasi →</button>
         </div>
         <div className="tbl-wrap">
-          <table className="tbl">
+          <table className="tbl cards t-2 t-orders">
             <tbody>
               {data.latest.map((o) => (
                 <tr key={o.id} className="click" onClick={() => go('orders', o.id)}>
                   <td><b>#{o.number}</b><div className="muted" style={{ fontSize: 12 }}>{fmtDate(o.created_at, 'uz')}</div></td>
                   <td>{o.customer_name}</td>
                   <td><span className={`status st-${o.status}`}>{STATUS_UZ[o.status]}</span></td>
-                  <td style={{ textAlign: 'right' }}><b>{won(o.total)}</b></td>
+                  <td className="o-sum" style={{ textAlign: 'right' }}><b>{won(o.total)}</b></td>
                 </tr>
               ))}
             </tbody>

@@ -4,7 +4,6 @@ import type { Product } from '@/lib/types';
 import { Img, useT } from '@/components/ui';
 import { useApp } from '@/store/appStore';
 import { useCartStore } from '@/store/cartStore';
-import { useCart } from '@/hooks/useCart';
 import { haptic } from '@/hooks/useTelegram';
 import { won, pName, pUnit, cx } from '@/lib/utils';
 
@@ -36,9 +35,8 @@ export function ProductCard({ p, index = 0 }: { p: Product; index?: number }) {
   const open = useApp((s) => s.open);
   const showToast = useApp((s) => s.showToast);
   const add = useCartStore((s) => s.add);
-  const { qtyOf } = useCart();
   const imgRef = useRef<HTMLDivElement>(null);
-  const inCart = qtyOf(p.id);
+  const inCart = useCartStore((s) => s.lines.reduce((n, l) => (l.product_id === p.id ? n + l.qty : n), 0));
   const needsChoice = p.variants.length > 0 || p.colors.length > 0;
 
   const onAdd = (e: React.MouseEvent) => {

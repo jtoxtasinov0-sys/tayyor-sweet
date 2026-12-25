@@ -82,7 +82,7 @@ function Delta({ n }: { n: number }) {
 }
 
 export function StockAdmin({ onChange }: { onChange?: () => void }) {
-  const { data, loading, reload } = useLoad<StockData>('/stock');
+  const { data, loading, reload } = useLoad<StockData>('/stock', { cache: true });
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Level | ''>('');
   const [open, setOpen] = useState<{ id: number; type: MoveType } | null>(null);
@@ -148,7 +148,7 @@ export function StockAdmin({ onChange }: { onChange?: () => void }) {
       </div>
 
       <div className="adm-card tbl-wrap">
-        <table className="tbl stock-tbl">
+        <table className="tbl cards stock-tbl">
           <thead>
             <tr>
               <th>Mahsulot</th>
@@ -206,19 +206,19 @@ export function StockAdmin({ onChange }: { onChange?: () => void }) {
         <h3 style={{ fontSize: 16, marginBottom: 8 }}>🕘 So&apos;nggi harakatlar</h3>
         {!data.moves.length && <p className="muted">Hali kirim-chiqim yo&apos;q</p>}
         <div className="tbl-wrap">
-          <table className="tbl">
+          <table className="tbl cards t-2 t-moves">
             <tbody>
               {data.moves.map((m) => (
                 <tr key={m.id} className="click" onClick={() => setOpen({ id: m.product_id, type: 'in' })}>
-                  <td className="muted" style={{ whiteSpace: 'nowrap', fontSize: 13 }}>{fmtDate(m.created_at, 'uz')}</td>
-                  <td><b>{m.product_name}</b></td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
+                  <td className="m-date muted" style={{ whiteSpace: 'nowrap', fontSize: 13 }}>{fmtDate(m.created_at, 'uz')}</td>
+                  <td className="m-name"><b>{m.product_name}</b></td>
+                  <td className="m-why" style={{ whiteSpace: 'nowrap' }}>
                     {REASON[m.reason] || m.reason}
                     {m.order_number && <span className="muted"> #{m.order_number}</span>}
                   </td>
                   <td className="hide-sm muted">{m.note}</td>
-                  <td style={{ textAlign: 'right' }}><Delta n={m.delta} /></td>
-                  <td className="muted" style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>= {m.balance}</td>
+                  <td className="m-delta" style={{ textAlign: 'right' }}><Delta n={m.delta} /></td>
+                  <td className="m-bal muted" style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>= {m.balance}</td>
                 </tr>
               ))}
             </tbody>

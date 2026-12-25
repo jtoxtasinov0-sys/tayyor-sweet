@@ -22,8 +22,10 @@ async function wrap(key, ttlMs, fn) {
   return set(key, await fn(), ttlMs);
 }
 
+// Rasmlar (img:ID) o'zgarmaydi — ular qoladi, faqat muddati o'tganlari o'chadi
 function clear() {
-  store.clear();
+  const now = Date.now();
+  for (const [key, hit] of store) if (!key.startsWith('img:') || hit.exp < now) store.delete(key);
 }
 
 module.exports = { get, set, wrap, clear };

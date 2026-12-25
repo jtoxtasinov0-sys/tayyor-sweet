@@ -37,8 +37,8 @@ const EMPTY: Partial<Product> = {
 
 export function ProductsAdmin() {
   const { send, call, toast } = useAdminApi();
-  const { data: products, loading, reload } = useLoad<Product[]>('/products');
-  const { data: cats, setData: setCats } = useLoad<Category[]>('/categories');
+  const { data: products, loading, reload } = useLoad<Product[]>('/products', { cache: true });
+  const { data: cats, setData: setCats } = useLoad<Category[]>('/categories', { cache: true });
   const [edit, setEdit] = useState<Partial<Product> | null>(null);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<string>('');

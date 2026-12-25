@@ -1,7 +1,7 @@
 'use client';
 // Kichik qismlar: rasm (ramka bilan), bottom sheet, son tanlash, toast, ikonlar
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react';
-import { imageUrl, backendImageUrl } from '@/lib/api';
+import { imageUrl, thumbUrl, backendImageUrl } from '@/lib/api';
 import type { Frame } from '@/lib/types';
 import { useBackButton } from '@/hooks/useTelegram';
 import { useApp } from '@/store/appStore';
@@ -10,7 +10,7 @@ import { cx } from '@/lib/utils';
 
 export const useT = () => DICT[useApp((s) => s.lang)];
 
-const LOGO = '/images/logo.png';
+const LOGO = '/images/logo-sm.webp';
 
 // Admin sozlagan kesim: fokus nuqta (x,y %) va zoom.
 // Rasm ochilmasa: statik fayl → backend → logo (buzilgan rasm belgisi hech qachon chiqmaydi)
@@ -20,8 +20,8 @@ export function Img({
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState<string[]>([]);
   const ref = useRef<HTMLImageElement>(null);
-  const candidates = [src || imageUrl(id)];
-  if (!src && id && candidates[0] !== backendImageUrl(id)) candidates.push(backendImageUrl(id));
+  // eager — to'liq ekranli rasm (mahsulot oynasi, story): asl o'lchamda; qolganlari kichik nusxada
+  const candidates = src ? [src] : [...new Set([eager ? imageUrl(id) : thumbUrl(id), imageUrl(id), ...(id ? [backendImageUrl(id)] : [])])];
   const url = candidates.find((u) => !failed.includes(u)) || LOGO;
   // Logo o'zi so'ralgan bo'lsa (masalan, sarlavhada) — u zaxira emas
   const placeholder = url === LOGO && candidates[0] !== LOGO;

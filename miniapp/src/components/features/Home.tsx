@@ -132,7 +132,7 @@ export function Home() {
       <div className="home-hero">
         <DecorShape />
         <div className="header">
-          <Img src="/images/logo.png" className="header-logo" />
+          <Img src="/images/logo-sm.webp" className="header-logo" />
           <div>
             <small>{t.hello}{name ? `, ${name}` : ''} 👋</small>
             <h1>{data.shop.name}</h1>

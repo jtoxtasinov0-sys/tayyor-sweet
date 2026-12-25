@@ -1,7 +1,7 @@
 'use client';
 // Admin panel: kirish (parol yoki Telegram admin), 8 ta bo'lim
 import { useCallback, useEffect, useState } from 'react';
-import { AdminContext, useLoad } from './common';
+import { AdminContext, clearLoadCache, useLoad } from './common';
 import { Dashboard } from './Dashboard';
 import { OrdersAdmin } from './OrdersAdmin';
 import { ProductsAdmin } from './ProductsAdmin';
@@ -15,14 +15,14 @@ import { cx } from '@/lib/utils';
 const TOKEN_KEY = 'ts-admin-token';
 
 const SECTIONS = [
-  { id: 'dashboard', icon: '📊', label: 'Dashboard' },
-  { id: 'orders', icon: '📦', label: 'Buyurtmalar' },
-  { id: 'products', icon: '🧁', label: 'Mahsulotlar' },
-  { id: 'stock', icon: '🏬', label: 'Ombor' },
-  { id: 'categories', icon: '🗂', label: 'Kategoriyalar' },
-  { id: 'promo', icon: '📸', label: 'Story va bannerlar' },
-  { id: 'customers', icon: '👥', label: 'Mijozlar va rassilka' },
-  { id: 'settings', icon: '⚙️', label: 'Sozlamalar' },
+  { id: 'dashboard', icon: '📊', label: 'Dashboard', short: "Asosiy" },
+  { id: 'orders', icon: '📦', label: 'Buyurtmalar', short: "Buyurtma" },
+  { id: 'products', icon: '🧁', label: 'Mahsulotlar', short: "Mahsulot" },
+  { id: 'stock', icon: '🏬', label: 'Ombor', short: "Ombor" },
+  { id: 'categories', icon: '🗂', label: 'Kategoriyalar', short: "Turkum" },
+  { id: 'promo', icon: '📸', label: 'Story va bannerlar', short: "Story" },
+  { id: 'customers', icon: '👥', label: 'Mijozlar va rassilka', short: "Mijozlar" },
+  { id: 'settings', icon: '⚙️', label: 'Sozlamalar', short: "Sozlash" },
 ] as const;
 
 type SectionId = (typeof SECTIONS)[number]['id'];
@@ -89,7 +89,7 @@ function Login({ onToken }: { onToken: (t: string) => void }) {
   return (
     <div className="login">
       <form className="adm-card" onSubmit={submit}>
-        <img src="/images/logo.png" alt="" />
+        <img src="/images/logo-sm.webp" alt="" />
         <h2 style={{ fontSize: 22 }}>Admin panel</h2>
         <p className="muted" style={{ marginTop: 6 }}>Tayyor &amp; Sweet</p>
         <div className="pass">
@@ -127,10 +127,10 @@ function Shell() {
   const { data: counts, reload } = useLoad<{
     stats: { receipts: number; to_ship: number };
     stock?: { low: number; empty: number };
-  }>('/dashboard');
+  }>('/dashboard', { cache: true });
 
   useEffect(() => {
-    const id = setInterval(reload, 60_000);
+    const id = setInterval(() => { if (!document.hidden) reload(); }, 60_000);
     return () => clearInterval(id);
   }, [reload]);
 
@@ -149,18 +149,18 @@ function Shell() {
         <div className="adm">
           <nav className="adm-side">
             <div className="adm-brand">
-              <img src="/images/logo.png" alt="" />
+              <img src="/images/logo-sm.webp" alt="" />
               <div><b>Tayyor &amp; Sweet</b><small>ADMIN</small></div>
             </div>
             {SECTIONS.map((s) => (
               <button key={s.id} className={cx('adm-nav', section === s.id && 'on')} onClick={() => go(s.id)}>
-                <span>{s.icon}</span>{s.label}
+                <span className="ic">{s.icon}</span><span className="lg">{s.label}</span><span className="sh">{s.short}</span>
                 {s.id === 'orders' && pending > 0 && <span className="cnt">{pending}</span>}
                 {s.id === 'stock' && stockAlerts > 0 && <span className="cnt">{stockAlerts}</span>}
               </button>
             ))}
-            <button className="adm-nav logout" style={{ marginTop: 'auto' }} onClick={() => (window.location.href = '/')}>🛍 Do&apos;konga</button>
-            <button className="adm-nav logout" onClick={logout}>🚪 Chiqish</button>
+            <button className="adm-nav logout" style={{ marginTop: 'auto' }} onClick={() => (window.location.href = '/')}><span className="ic">🛍</span><span>Do&apos;konga</span></button>
+            <button className="adm-nav logout" onClick={logout}><span className="ic">🚪</span><span>Chiqish</span></button>
           </nav>
           <main className="adm-main">
             {/* "Ilovani o'rnatish" — har bo'limda sarlavha yonida; ma'lumot yuklanishini kutmaydi */}
@@ -205,6 +205,7 @@ export default function AdminApp() {
     try {
       localStorage.removeItem(TOKEN_KEY);
     } catch {}
+    clearLoadCache();
     setToken(null);
   }, []);
 

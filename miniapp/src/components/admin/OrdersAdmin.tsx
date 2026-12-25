@@ -1,7 +1,7 @@
 'use client';
 // 2. Buyurtmalar: filtr, qidiruv, chekni ko'rish, holatni o'zgartirish, trek raqam
 import { useEffect, useState } from 'react';
-import { useAdminApi, useLoad, Drawer, Field, Switch, imgSrc, STATUS_UZ, METHOD_UZ } from './common';
+import { useAdminApi, useLoad, useDebounced, Drawer, Field, Switch, imgSrc, STATUS_UZ, METHOD_UZ } from './common';
 import { Spinner } from '@/components/ui';
 import { won, fmtDate, cx } from '@/lib/utils';
 import type { Order } from '@/lib/types';
@@ -20,8 +20,9 @@ export function OrdersAdmin({ openId, onOpened }: { openId?: number | null; onOp
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<number | null>(null);
-  const path = `/orders?status=${status}&q=${encodeURIComponent(q)}&page=${page}`;
-  const { data, loading, reload } = useLoad<OrdersRes>(path);
+  const search = useDebounced(q);
+  const path = `/orders?status=${status}&q=${encodeURIComponent(search)}&page=${page}`;
+  const { data, loading, reload } = useLoad<OrdersRes>(path, { cache: true });
 
   useEffect(() => {
     if (openId) {
@@ -48,7 +49,7 @@ export function OrdersAdmin({ openId, onOpened }: { openId?: number | null; onOp
         {loading && !data ? (
           <Spinner />
         ) : (
-          <table className="tbl">
+          <table className="tbl cards t-2 t-orders">
             <thead>
               <tr><th>Raqam</th><th>Mijoz</th><th>Mahsulotlar</th><th>Yetkazish</th><th>Holat</th><th style={{ textAlign: 'right' }}>Summa</th></tr>
             </thead>
@@ -57,10 +58,10 @@ export function OrdersAdmin({ openId, onOpened }: { openId?: number | null; onOp
                 <tr key={o.id} className="click" onClick={() => setSelected(o.id)}>
                   <td><b>#{o.number}</b><div className="muted" style={{ fontSize: 12 }}>{fmtDate(o.created_at, 'uz')}</div></td>
                   <td>{o.customer_name}<div className="muted" style={{ fontSize: 12 }}>{o.phone}</div></td>
-                  <td style={{ maxWidth: 240 }}>{o.items.map((i) => `${i.name} ×${i.qty}`).join(', ')}</td>
+                  <td className="wide" style={{ maxWidth: 240 }}>{o.items.map((i) => `${i.name} ×${i.qty}`).join(', ')}</td>
                   <td>{METHOD_UZ[o.delivery_method]}</td>
                   <td><span className={`status st-${o.status}`}>{STATUS_UZ[o.status]}</span>{o.receipt_image_id ? ' 🧾' : ''}</td>
-                  <td style={{ textAlign: 'right' }}><b>{won(o.total)}</b></td>
+                  <td className="o-sum" style={{ textAlign: 'right' }}><b>{won(o.total)}</b></td>
                 </tr>
               ))}
               {!data?.rows.length && <tr><td colSpan={6} className="muted" style={{ textAlign: 'center', padding: 30 }}>Buyurtmalar yo&apos;q</td></tr>}

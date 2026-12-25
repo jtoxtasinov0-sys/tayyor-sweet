@@ -26,7 +26,7 @@ export function Splash({ done }: { done: boolean }) {
   return (
     <div className={cx('splash', hide && 'out')}>
       <div className="splash-inner">
-        <img className="splash-logo" src="/images/logo.png" alt="logo" />
+        <img className="splash-logo" src="/images/logo-sm.webp" alt="logo" />
         <h1>{data?.shop.name || 'Tayyor & Sweet'}</h1>
         <p>{data?.shop.title || 'Korea yarimtayyor maxsulotlar'}</p>
         <div className="splash-dots"><i /><i /><i /></div>

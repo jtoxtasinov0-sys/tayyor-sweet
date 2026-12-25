@@ -1,7 +1,7 @@
 'use client';
 // 4. Kategoriyalar · 5. Story va bannerlar · 6. Mijozlar va rassilka · 7. Sozlamalar
 import { useEffect, useState } from 'react';
-import { useAdminApi, useLoad, Field, Switch, ImageInput, imgSrc } from './common';
+import { useAdminApi, useLoad, useDebounced, Field, Switch, ImageInput, imgSrc } from './common';
 import { Img, Spinner } from '@/components/ui';
 import { won, fmtDate, cx } from '@/lib/utils';
 import type { Banner, Category, Product, Story } from '@/lib/types';
@@ -32,7 +32,7 @@ export function CategoriesAdmin() {
   if (!data) return <Spinner />;
   return (
     <div className="adm-card tbl-wrap">
-      <table className="tbl">
+      <table className="tbl cards t-cats">
         <thead><tr><th>Emoji</th><th>Nomi (uz)</th><th>Nomi (ru)</th><th>Tartib</th><th>Mahsulot</th><th>Faol</th><th /></tr></thead>
         <tbody>
           {data.map((c) => (
@@ -41,7 +41,7 @@ export function CategoriesAdmin() {
               <td><input className="input" style={{ height: 40 }} value={c.name_uz} onChange={(e) => patch(c.id, { name_uz: e.target.value })} /></td>
               <td><input className="input" style={{ height: 40 }} value={c.name_ru || ''} onChange={(e) => patch(c.id, { name_ru: e.target.value })} /></td>
               <td style={{ width: 80 }}><input className="input" style={{ height: 40 }} type="number" value={c.sort} onChange={(e) => patch(c.id, { sort: Number(e.target.value) })} /></td>
-              <td className="muted">{c.products_count}</td>
+              <td className="muted">{c.products_count} ta</td>
               <td><Switch checked={c.active} onChange={(v) => patch(c.id, { active: v })} label="" /></td>
               <td style={{ whiteSpace: 'nowrap' }}>
                 <button className="btn btn-dark btn-sm" onClick={() => save(c)}>💾</button>{' '}
@@ -67,8 +67,8 @@ type Promo = Partial<Story & Banner>;
 function PromoList({ kind }: { kind: 'stories' | 'banners' }) {
   const { send, toast } = useAdminApi();
   const { data, setData, reload } = useLoad<Promo[]>(`/${kind}`);
-  const { data: products } = useLoad<Product[]>('/products');
-  const { data: cats } = useLoad<Category[]>('/categories');
+  const { data: products } = useLoad<Product[]>('/products', { cache: true });
+  const { data: cats } = useLoad<Category[]>('/categories', { cache: true });
 
   const patch = (id: number, d: Promo) => setData((l) => l?.map((x) => (x.id === id ? { ...x, ...d } : x)) || null);
   const save = async (x: Promo) => {
@@ -184,8 +184,8 @@ const isLegacy = (b: BroadcastRow) => b.status === 'done' && b.sent > 0 && b.sto
 export function CustomersAdmin() {
   const { send, toast } = useAdminApi();
   const [q, setQ] = useState('');
-  const { data, reload } = useLoad<{ rows: UserRow[]; total: number }>(`/users?q=${encodeURIComponent(q)}`);
-  const { data: history, reload: reloadHistory } = useLoad<BroadcastRow[]>('/broadcasts');
+  const { data, reload } = useLoad<{ rows: UserRow[]; total: number }>(`/users?q=${encodeURIComponent(useDebounced(q))}`, { cache: true });
+  const { data: history, reload: reloadHistory } = useLoad<BroadcastRow[]>('/broadcasts', { cache: true });
   const [msg, setMsg] = useState({ text: '', image_id: null as number | null, withButton: true, button: "🛍 Do'konni ochish" });
   const [busy, setBusy] = useState(false);
 
@@ -264,7 +264,7 @@ export function CustomersAdmin() {
         <span className="muted">{data?.total ?? 0} ta mijoz</span>
       </div>
       <div className="adm-card tbl-wrap" style={{ padding: 6 }}>
-        <table className="tbl">
+        <table className="tbl cards t-2">
           <thead><tr><th>Mijoz</th><th>Telefon</th><th>Til</th><th>Buyurtma</th><th>Xarid</th><th>Oxirgi faollik</th><th /></tr></thead>
           <tbody>
             {data?.rows.map((u) => (
@@ -273,12 +273,12 @@ export function CustomersAdmin() {
                   <b>{u.first_name || '—'}</b> {u.is_admin && <span className="badge badge-hit">ADMIN</span>} {u.bot_blocked && <span className="badge badge-sale">bloklagan</span>}
                   <div className="muted" style={{ fontSize: 12 }}>{u.username ? <a href={`https://t.me/${u.username}`} target="_blank" rel="noreferrer">@{u.username}</a> : Number(u.id) < 0 ? '🌐 Sayt' : u.id}</div>
                 </td>
-                <td>{u.phone || '—'}</td>
-                <td>{u.lang || '—'}</td>
-                <td>{u.orders_count}</td>
-                <td>{won(u.orders_sum)}</td>
-                <td className="muted">{fmtDate(u.last_seen, 'uz')}</td>
-                <td>{Number(u.id) > 0 && <button className="btn btn-ghost btn-sm" onClick={() => toggleAdmin(u)}>{u.is_admin ? 'Adminlikdan olish' : 'Admin qilish'}</button>}</td>
+                <td className="r">{u.phone || '—'}</td>
+                <td data-l="Til">{u.lang || '—'}</td>
+                <td className="r" data-l="Buyurtma">{u.orders_count}</td>
+                <td data-l="Xarid">{won(u.orders_sum)}</td>
+                <td className="r muted">{fmtDate(u.last_seen, 'uz')}</td>
+                <td className="wide">{Number(u.id) > 0 && <button className="btn btn-ghost btn-sm" onClick={() => toggleAdmin(u)}>{u.is_admin ? 'Adminlikdan olish' : 'Admin qilish'}</button>}</td>
               </tr>
             ))}
           </tbody>

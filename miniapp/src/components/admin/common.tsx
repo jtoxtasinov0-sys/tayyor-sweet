@@ -1,6 +1,6 @@
 'use client';
 // Admin panel uchun umumiy qismlar: token, so'rovlar, drawer, maydonlar, rasm yuklash
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { adminRequest, ApiError, imageUrl } from '@/lib/api';
 import { compressImage } from '@/lib/utils';
 import { Icon } from '@/components/ui';
@@ -29,7 +29,7 @@ export function useAdminApi() {
   );
   const send = useCallback(
     <T,>(path: string, method: string, body?: unknown) =>
-      call<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) }),
+      call<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) }).finally(clearLoadCache),
     [call]
   );
   const upload = useCallback(
@@ -44,21 +44,71 @@ export function useAdminApi() {
   return { call, send, upload, toast };
 }
 
-// Ma'lumotni yuklash + qayta yuklash
-export function useLoad<T>(path: string | null, deps: unknown[] = []) {
+// Ochilgan bo'limlar xotirada turadi: qayta kirilganda darhol chiqadi, yangisi fonda olinadi.
+// Har qanday o'zgartirishdan (POST/PATCH/DELETE) keyin tozalanadi
+const loadCache = new Map<string, unknown>();
+const inflight = new Map<string, Promise<unknown>>();
+export const clearLoadCache = () => {
+  loadCache.clear();
+  inflight.clear();
+};
+
+// Ma'lumotni yuklash + qayta yuklash.
+// cache — faqat ko'rish uchun ro'yxatlarga: tahrirlanadigan formada fondagi yangilanish yozilganni o'chirib yuborardi
+export function useLoad<T>(path: string, { cache = false }: { cache?: boolean } = {}) {
   const { call } = useAdminApi();
-  const [data, setData] = useState<T | null>(null);
+  const [data, setData] = useState<T | null>(() => (cache ? ((loadCache.get(path) as T) ?? null) : null));
   const [loading, setLoading] = useState(true);
-  const reload = useCallback(() => {
-    if (!path) return;
-    setLoading(true);
-    call<T>(path)
-      .then(setData)
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [path, call]);
-  useEffect(reload, [reload, ...deps]); // eslint-disable-line react-hooks/exhaustive-deps
+  const seq = useRef(0);
+
+  const load = useCallback(
+    (share: boolean) => {
+      const id = ++seq.current;
+      setLoading(true);
+      // Bir vaqtda ikki joy bir xil ma'lumot so'rasa — bitta so'rov ketadi
+      let req = share ? (inflight.get(path) as Promise<T> | undefined) : undefined;
+      if (!req) {
+        const own = call<T>(path);
+        req = own;
+        inflight.set(path, own);
+        const done = () => {
+          if (inflight.get(path) === own) inflight.delete(path);
+        };
+        own.then((d) => {
+          // Shu orada biror narsa saqlangan bo'lsa (inflight tozalangan) — eski javob keshga yozilmaydi
+          if (cache && inflight.get(path) === own) loadCache.set(path, d);
+          done();
+        }, done);
+      }
+      req
+        // Kechikkan eski javob yangisining ustiga yozilmaydi
+        .then((d) => { if (id === seq.current) setData(d); })
+        .catch(() => {})
+        .finally(() => { if (id === seq.current) setLoading(false); });
+    },
+    [path, call, cache]
+  );
+  const reload = useCallback(() => load(false), [load]);
+
+  useEffect(() => {
+    const hit = cache ? (loadCache.get(path) as T | undefined) : undefined;
+    if (hit) setData(hit);
+    load(true);
+    return () => {
+      seq.current++;
+    };
+  }, [load, path, cache]);
   return { data, setData, loading, reload };
+}
+
+// Qidiruv: har harfda emas, yozish to'xtagach so'rov yuboriladi
+export function useDebounced<T>(value: T, ms = 300) {
+  const [v, setV] = useState(value);
+  useEffect(() => {
+    const id = setTimeout(() => setV(value), ms);
+    return () => clearTimeout(id);
+  }, [value, ms]);
+  return v;
 }
 
 export const imgSrc = imageUrl;
