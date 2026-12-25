@@ -28,10 +28,10 @@ const DEFAULT_SETTINGS = {
     note_ru: 'После оплаты отправьте чек (скриншот) — заказ будет подтверждён.',
   },
   delivery: {
-    taekbae_fee: 4000,
+    taekbae_fee: 4500,
     bus_fee: 0,
     pickup_fee: 0,
-    free_from: 80000,
+    free_from: 0,
     min_order: 0,
     taekbae_note_uz: "Koreya bo'ylab pochta (택배) — 1–2 kun.",
     bus_note_uz: 'Kremli tortlar 버스터미널 orqali yuboriladi (yo\'l haqi qabul qiluvchidan).',
@@ -55,6 +55,12 @@ const ONCE = {
         [c.name_uz, c.name_ru, c.emoji, c.sort]
       );
     }
+  },
+  // Yetkazish puli har bir pochta buyurtmasiga qo'shiladi: 4 500₩, bepul chegarasi yo'q
+  'delivery-fee-4500': async () => {
+    await db.query(
+      `UPDATE settings SET value = value || '{"taekbae_fee": 4500, "free_from": 0}'::jsonb WHERE key = 'delivery'`
+    );
   },
 };
 

@@ -18,11 +18,11 @@
  },
  "delivery": {
   "bus_fee": 0,
-  "free_from": 80000,
+  "free_from": 0,
   "min_order": 0,
   "pickup_fee": 0,
   "bus_note_uz": "Kremli tortlar 버스터미널 orqali yuboriladi (yo'l haqi qabul qiluvchidan).",
-  "taekbae_fee": 4000,
+  "taekbae_fee": 4500,
   "pickup_note_uz": "Do'kondan olib ketish: 경기도 안산시 상록구 이화로 34사동",
   "taekbae_note_uz": "Koreya bo'ylab pochta (택배) — 1–2 kun."
  },
